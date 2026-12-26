@@ -94,3 +94,11 @@ select option { background: #16181c; }
 .prompt-head { display: flex; align-items: flex-start; gap: 14px; justify-content: space-between; }
 .prompt-head .pill { flex: none; }
 .prompt-text { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, .28); color: #c9d2de; font: 11.5px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; max-height: 150px; overflow-y: auto; }
+/* 도우미 설치 안내(툴바 패널과 설정 페이지) */
+.setup { margin-top: 10px; border-radius: 16px; padding: 12px; background: rgba(90, 150, 255, .12); border: .5px solid rgba(130, 180, 255, .35); }
+.setup-title { font-size: 13px; font-weight: 600; color: #fff; }
+.setup-desc { font-size: 11.5px; color: #b9bdc6; margin: 4px 0 8px; line-height: 1.45; }
+.setup-cmd { display: flex; align-items: center; gap: 8px; }
+.setup-cmd code { flex: 1; min-width: 0; font: 11px/1.4 ui-monospace, Consolas, monospace; color: #e8ecf5; background: rgba(0, 0, 0, .35); border-radius: 10px; padding: 7px 9px; word-break: break-all; user-select: all; }
+.setup-alt { margin-top: 8px; padding: 0; background: none; border: 0; font: inherit; font-size: 11.5px; color: #9cc0ff; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.setup-alt:hover { color: #fff; }

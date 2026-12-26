@@ -34,3 +34,9 @@ body.page { min-height: 100vh; font-size: 14px; }
   backdrop-filter: blur(18px); min-width: 0;
 }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #fff; color: #111; padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 5; }
+/* 처음 설치한 사용자가 보는 화면이라 패널보다 크게 보여 줍니다. */
+.content .setup { margin-top: 16px; padding: 18px; }
+.content .setup-title { font-size: 15px; }
+.content .setup-desc { font-size: 13px; margin: 6px 0 12px; }
+.content .setup-cmd code { font-size: 13px; padding: 10px 12px; }
+.content .setup-alt { font-size: 13px; margin-top: 12px; }

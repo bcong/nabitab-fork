@@ -4,9 +4,9 @@ import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/rea
 import { call, type Agent, type InboxItem, type Settings, type Space, type State } from './api';
 import { DICTS, type Dict } from './i18n';
 import { Icon } from './icons';
-import { AGENT_INSTALL_PROMPT, ALL_SECTIONS, INSTALL_CMD, IS_MAC, NAV, REPO_URL, SITE_URL, SUPPORT_URL, type Section } from './nav';
+import { ALL_SECTIONS, NAV, REPO_URL, SITE_URL, SUPPORT_URL, type Section } from './nav';
 import Counter from './reactbits/Counter';
-import { SectionBody, saveSettings } from './sections';
+import { SectionBody, Setup, saveSettings } from './sections';
 import iconUrl from '../../extension/icons/icon-32.png';
 
 const ACTIVE_MS = 30000;
@@ -61,8 +61,6 @@ export function PopupView({ onClose, panel = false }: { onClose: () => void; pan
   const [state, setState] = useState<State | null>(null);
   const [linked, setLinked] = useState<number | null>(null);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState<'' | 'cmd' | 'prompt'>('');
-  const copy = (what: 'cmd' | 'prompt', text: string) => navigator.clipboard.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 1600); }, () => {});
   const [section, setSection] = useState<Section | null>(null);
   const [dir, setDir] = useState(1);
   const [saved, setSaved] = useState(false);
@@ -205,19 +203,7 @@ export function PopupView({ onClose, panel = false }: { onClose: () => void; pan
           </div>
         </div>
 
-        {state && !state.connected && (
-          <div className="setup">
-            <div className="setup-title">{t.setupTitle}</div>
-            <div className="setup-desc">{IS_MAC ? t.setupDescMac : t.setupDesc}</div>
-            <div className="setup-cmd">
-              <code>{INSTALL_CMD}</code>
-              <motion.button className="pill white sm" onClick={() => copy('cmd', INSTALL_CMD)} {...press}>
-                {copied === 'cmd' ? t.copiedPrompt : t.copyCmd}
-              </motion.button>
-            </div>
-            <button className="setup-alt" onClick={() => copy('prompt', AGENT_INSTALL_PROMPT)}>{copied === 'prompt' ? t.copiedPrompt : t.copyAgentPrompt}</button>
-          </div>
-        )}
+        {state && !state.connected && <Setup t={t} />}
 
         <AnimatePresence initial={false}>
           {asking.map((s) => (

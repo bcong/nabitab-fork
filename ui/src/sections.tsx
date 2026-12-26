@@ -5,7 +5,7 @@ import { call, type Agent, type Lang, type LogEntry, type Settings, type State }
 import { DICTS, type Dict } from './i18n';
 import { Icon } from './icons';
 import { AGENT_ICONS } from './agentIcons';
-import { envLine, issueUrl, REPO_URL, type Section } from './nav';
+import { AGENT_INSTALL_PROMPT, envLine, INSTALL_CMD, IS_MAC, issueUrl, REPO_URL, type Section } from './nav';
 import { UPDATES } from './updates';
 import SpotlightCard from './reactbits/SpotlightCard';
 import './sections.css';
@@ -70,6 +70,40 @@ function Item({ title, desc, help, children }: { title: string; desc?: string; h
   );
 }
 
+// 패널은 사이트 페이지 안에서 돌기 때문에 클립보드 API가 막힐 수 있어, 그때는 선택 후 복사로 대신합니다.
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+}
+
+// 도우미가 없을 때 보여 주는 설치 안내입니다. 툴바 패널과 설정 페이지가 함께 씁니다.
+export function Setup({ t }: { t: Dict }) {
+  const [copied, setCopied] = useState<'' | 'cmd' | 'prompt'>('');
+  const copy = (what: 'cmd' | 'prompt', text: string) => copyText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 1600); });
+  return (
+    <div className="setup">
+      <div className="setup-title">{t.setupTitle}</div>
+      <div className="setup-desc">{IS_MAC ? t.setupDescMac : t.setupDesc}</div>
+      <div className="setup-cmd">
+        <code>{INSTALL_CMD}</code>
+        <motion.button className="pill white sm" onClick={() => copy('cmd', INSTALL_CMD)} whileTap={{ scale: 0.94 }}>
+          {copied === 'cmd' ? t.copiedPrompt : t.copyCmd}
+        </motion.button>
+      </div>
+      <button className="setup-alt" onClick={() => copy('prompt', AGENT_INSTALL_PROMPT)}>{copied === 'prompt' ? t.copiedPrompt : t.copyAgentPrompt}</button>
+    </div>
+  );
+}
+
 function Agents({ t, connected }: { t: Dict; connected: boolean }) {
   const [agents, setAgents] = useState<Agent[] | null>(null);
   const [busy, setBusy] = useState('');
@@ -77,26 +111,15 @@ function Agents({ t, connected }: { t: Dict; connected: boolean }) {
   const [prompt, setPrompt] = useState('');
   const [copied, setCopied] = useState(false);
   useEffect(() => { call<string>('agentPrompt').then(setPrompt, () => {}); }, [connected]);
-  // 패널은 사이트 페이지 안에서 돌기 때문에 클립보드 API가 막힐 수 있어, 그때는 선택 후 복사로 대신합니다.
   const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = prompt;
-      ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.append(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
+    await copyText(prompt);
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
   // WSL에 있는 에이전트의 ID는 `claude-code@배포판`이라, 로고는 앞부분으로 찾습니다.
   const icon = (id: string) => id.split('@')[0];
   const load = () => call<Agent[]>('agents').then(setAgents, (e) => setMsg({ id: '', text: e.message, bad: true }));
-  useEffect(() => { load(); }, [connected]);
+  useEffect(() => { if (connected) load(); }, [connected]);
   const run = async (a: Agent) => {
     setBusy(a.id);
     try {
@@ -128,6 +151,7 @@ function Agents({ t, connected }: { t: Dict; connected: boolean }) {
     setBusy('');
     load();
   };
+  if (!connected) return <><h1>{t.agentsTitle}</h1><Setup t={t} /></>;
   return (
     <>
       <h1>{t.agentsTitle}</h1>

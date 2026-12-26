@@ -560,6 +560,12 @@ async function setupMenus() {
   chrome.contextMenus.create({ id: 'nabitab-sound', title: SOUND_MENU_TITLE[lang], contexts: ['page', 'frame', 'selection', 'link', 'image', 'video', 'audio'] }, () => void chrome.runtime.lastError);
 }
 chrome.runtime.onInstalled.addListener(setupMenus);
+// 처음 설치했을 때 도우미가 없으면 설치 안내가 있는 설정 화면을 한 번 엽니다.
+// 도우미가 없으면 연결이 바로 끊어지므로 잠시 뒤의 연결 상태로 판단합니다.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason !== 'install') return;
+  setTimeout(() => { if (!port) chrome.tabs.create({ url: chrome.runtime.getURL('ui/options.html') }).catch(() => {}); }, 1000);
+});
 chrome.runtime.onStartup.addListener(setupMenus);
 async function inboxItems() {
   return (await chrome.storage.local.get('inbox')).inbox || [];

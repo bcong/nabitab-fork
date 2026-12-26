@@ -3,6 +3,15 @@ import type { Lang } from './api';
 
 export const UPDATES: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.23.2',
+    notes: {
+      en: ['When you add the extension and the helper is missing, the setup steps now open in a new tab.', 'The settings page also shows the install command until the helper is connected.', 'Fixed the connection staying lost while Chrome is running. To get this fix, run the Nabitab install command again and restart Chrome.'],
+      ko: ['확장을 추가했을 때 도우미가 없으면 설치 안내가 새 탭으로 열립니다.', '설정 화면에서도 도우미가 연결될 때까지 설치 명령을 보여 줍니다.', '크롬이 켜져 있는데 연결이 끊긴 채 돌아오지 않던 문제를 고쳤습니다. 이 수정을 받으려면 Nabitab 설치 명령을 다시 실행하고 크롬을 다시 시작해 주세요.'],
+      ja: ['拡張機能を追加したときにヘルパーがない場合、インストール手順が新しいタブで開きます。', '設定画面でも、ヘルパーが接続されるまでインストールコマンドを表示します。', 'Chrome の起動中に接続が切れたまま戻らない問題を修正しました。この修正を受け取るには、Nabitab のインストールコマンドをもう一度実行し、Chrome を再起動してください。'],
+      zh: ['添加扩展程序时，如果缺少助手程序，安装步骤会在新标签页中打开。', '在助手程序连接之前，设置页面也会显示安装命令。', '修复了 Chrome 运行时连接断开后无法恢复的问题。要获得此修复，请重新运行 Nabitab 安装命令并重启 Chrome。'],
+    },
+  },
+  {
     version: '0.23.0',
     notes: {
       en: ['Fixed agent commands stalling for many seconds while the computer is busy, for example during a game.', 'The toolbar panel now separates your turn, working, and finished work, and shows the result the agent leaves.', 'Start a side chat with the pages you sent to the agent.', 'A command that timed out no longer runs late, so nothing is done twice when the agent retries.', 'To get everything, run the Nabitab installer again to update the helper.'],
@@ -18,15 +27,6 @@ export const UPDATES: { version: string; notes: Record<Lang, string[]> }[] = [
       ko: ['Windows에서 WSL이 켜져 있으면 그 안의 Claude Code도 에이전트 목록에 나오고, 버튼 한 번으로 연결됩니다. 보이지 않으면 Nabitab 설치 명령을 다시 실행해 도우미를 업데이트해 주세요.'],
       ja: ['Windows で WSL が起動していれば、その中の Claude Code もエージェント一覧に表示され、ワンクリックで接続できます。表示されない場合は、Nabitab のインストールコマンドをもう一度実行してヘルパーを更新してください。'],
       zh: ['在 Windows 上，WSL 运行时，其中的 Claude Code 也会显示在代理列表中，一键即可连接。如果没有显示，请重新运行 Nabitab 安装命令来更新助手程序。'],
-    },
-  },
-  {
-    version: '0.22.3',
-    notes: {
-      en: ['Gave the extension a descriptive name, so it is easier to find in the Chrome Web Store. Nothing else has changed.'],
-      ko: ['크롬 웹스토어에서 찾기 쉽도록 확장 이름에 설명을 붙였습니다. 기능은 그대로입니다.'],
-      ja: ['Chrome ウェブストアで見つけやすいように、拡張機能の名前に説明を加えました。機能に変更はありません。'],
-      zh: ['为扩展名称加上了说明，便于在 Chrome 应用商店中找到。功能没有变化。'],
     },
   },
 ];
