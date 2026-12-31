@@ -491,6 +491,7 @@ async function approveAction(tabId, desc) {
   if (grants.get(key) > Date.now()) return void grants.delete(key);
   const inSpace = spaceOfWindow(tab.windowId);
   const name = inSpace || userTabSpace.get(tabId);
+  if (name) await spaceWindow(name); // 승인 표시를 띄울 창이 없으면 이때 만듭니다.
   const s = name && spaces.get(name);
   if (!s) return;
   if (s.approval?.waiting) throw new Error(T(`이 작업 공간에서 다른 동작(${s.approval.desc})이 사용자 승인을 기다리고 있습니다. 그 결과를 받은 뒤에 다시 시도하십시오.`, `Another action (${s.approval.desc}) in this workspace is waiting for user approval. Try again after you get its result.`, `この作業スペースでは別の動作(${s.approval.desc})がユーザーの承認を待っています。その結果を受け取ってから再試行してください。`, `此工作区中的另一个操作（${s.approval.desc}）正在等待用户批准。请在收到其结果后重试。`));
