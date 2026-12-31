@@ -303,7 +303,7 @@ async function onMessage(msg) {
     const args = { ...(msg.args || {}), space, __cmd: msg.cmd };
     if (spaces.has(space)) spaces.get(space).lastUsed = Date.now();
     // 설정의 '손대지 못할 사이트'는 이동도, 그 사이트 탭에서의 읽기·조작도 막습니다.
-    const blockedHost = ['open', 'go', 'crawl'].includes(msg.cmd) ? await blockedSite(normalizeUrl(args.argv?.[0] || '')) : !NO_TAB.has(msg.cmd) && spaces.has(space) && (await resolveTab(args).catch(() => null)) != null ? await blockedSite(args.__url) : null;
+    const blockedHost = ['open', 'go', 'crawl'].includes(msg.cmd) ? await blockedSite(normalizeUrl(args.argv?.[0] || '')) : !NO_TAB.has(msg.cmd) && (spaces.has(space) || args.tab != null) && (await resolveTab(args).catch(() => null)) != null ? await blockedSite(args.__url) : null;
     // Nabitab 패널·설정 화면은 설정(안전 > Nabitab 설정 접근)에 따라 막거나 사용자 승인을 받습니다.
     if (blockedHost === OWN_PAGES) await approveOwnPages(space);
     else if (blockedHost) throw new Error(T(`${blockedHost}는 사용자가 설정에서 에이전트 접근을 막은 사이트입니다. 이 사이트에서는 작업할 수 없습니다.`, `The user blocked agent access to ${blockedHost} in settings. You cannot work on this site.`, `${blockedHost} はユーザーが設定でエージェントのアクセスを禁止したサイトです。このサイトでは作業できません。`, `用户已在设置中禁止代理访问 ${blockedHost}。无法在此网站上操作。`));
@@ -1048,7 +1048,8 @@ async function closeSpace(name) {
 async function resolveTab(a) {
   // 한 명령 안에서는 처음 찾은 탭을 다시 씁니다(간격 제한 확인과 명령 본문이 같은 탭을 봅니다).
   if (a.__tabId != null) return a.__tabId;
-  const tabs = await spaceTabs(a.space);
+  // 탭 번호를 지정한 명령은 이미 있는 탭을 찾는 것이므로, 작업 공간이 없어도 빈 창을 만들지 않습니다.
+  const tabs = await spaceTabs(a.space, { create: a.tab == null });
   const s = spaces.get(a.space);
   let t;
   let user = false;
